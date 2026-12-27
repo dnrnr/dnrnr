@@ -1,0 +1,23 @@
+# Redraws the contribution squares once a day. Uses only the token GitHub gives every workflow; no secret to add.
+name: Feed Meingo
+on:
+  schedule:
+    - cron: '17 17 * * *' # 00:17 in Jakarta
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node meingo/meingo-eats.mjs --user "$GITHUB_REPOSITORY_OWNER" --out assets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          git add assets/meingo-eats*.svg
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Feed Meingo'
+          git push
